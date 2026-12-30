@@ -9,6 +9,7 @@ from enricher.agent import EnrichmentAgent
 from enricher.browser import FetchError, RawPage
 from enricher.config import Settings
 from enricher.crawler import SiteCrawler
+from enricher.llm import AnthropicLLM
 from enricher.pipeline import enrich_domain, run
 
 PROFILE = {"company_overview": "Acme makes APIs. It is big.", "target_audience": "Developers",
@@ -53,7 +54,8 @@ def enrich(*replies: httpx2.Response, domain: str = "acme.io", settings: Setting
         http = anthropic.DefaultAsyncHttpxClient(transport=httpx2.MockTransport(handler))
         client = anthropic.AsyncAnthropic(api_key="test", http_client=http, max_retries=0)
         crawler = SiteCrawler(FakeFetcher(), settings)
-        return await enrich_domain(domain, crawler, EnrichmentAgent(client, crawler, settings), settings)
+        return await enrich_domain(domain, crawler, EnrichmentAgent(AnthropicLLM(client, settings), crawler, settings),
+                                   settings)
 
     return asyncio.run(go()), requests
 

@@ -57,6 +57,7 @@ class PageFetcher:
         self._playwright: Playwright | None = None
         self._browser: Browser | None = None
         self._robots: dict[str, RobotFileParser] = {}
+        self._robots_lock = asyncio.Lock()
 
     async def __aenter__(self) -> "PageFetcher":
         self._playwright = await async_playwright().start()
@@ -151,16 +152,21 @@ class PageFetcher:
     async def _allowed_by_robots(self, url: str) -> bool:
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
-        if origin not in self._robots:
-            rules = RobotFileParser()
-            lines: list[str] = []
+        async with self._robots_lock:  # concurrent pages of one site share a single download
+            if origin not in self._robots:
+                rules = RobotFileParser()
+                rules.parse(await self._download_robots(origin))
+                self._robots[origin] = rules
+        return self._robots[origin].can_fetch("*", url)
+
+    @staticmethod
+    async def _download_robots(origin: str) -> list[str]:
+        """Lines of robots.txt. Still unreadable after a retry means no stated restrictions."""
+        for attempt in range(2):
             try:
                 async with httpx.AsyncClient(follow_redirects=True, timeout=10) as client:
                     response = await client.get(f"{origin}/robots.txt")
-                if response.status_code == 200:
-                    lines = response.text.splitlines()
-            except (httpx.HTTPError, httpx.InvalidURL):
-                pass  # no readable robots.txt means no stated restrictions
-            rules.parse(lines)
-            self._robots[origin] = rules
-        return self._robots[origin].can_fetch("*", url)
+                return response.text.splitlines() if response.status_code == 200 else []
+            except (httpx.HTTPError, httpx.InvalidURL) as exc:
+                log.debug("robots.txt attempt %d failed for %s: %s", attempt + 1, origin, exc)
+        return []

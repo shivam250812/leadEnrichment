@@ -9,7 +9,6 @@ import os
 import sys
 from pathlib import Path
 
-import anthropic
 from dotenv import load_dotenv
 from playwright.async_api import Error as PlaywrightError
 
@@ -17,6 +16,7 @@ from enricher.agent import EnrichmentAgent
 from enricher.browser import PageFetcher
 from enricher.config import Settings
 from enricher.crawler import SiteCrawler
+from enricher.llm import create_llm, key_variable
 from enricher.models import CompanyRecord
 from enricher.pipeline import run
 
@@ -61,13 +61,13 @@ async def main() -> int:
     logging.getLogger("enricher").setLevel(logging.DEBUG if args.verbose else logging.INFO)
     settings = Settings.from_env()
 
-    if not args.crawl_only and not os.getenv("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set. Add it to .env, or use --crawl-only.", file=sys.stderr)
+    if not args.crawl_only and not os.getenv(key_variable(settings.model)):
+        print(f"{key_variable(settings.model)} is not set. Add it to .env, or use --crawl-only.", file=sys.stderr)
         return 2
     try:
         async with PageFetcher(settings) as fetcher:
             crawler = SiteCrawler(fetcher, settings)
-            agent = None if args.crawl_only else EnrichmentAgent(anthropic.AsyncAnthropic(), crawler, settings)
+            agent = None if args.crawl_only else EnrichmentAgent(create_llm(settings), crawler, settings)
             records = await run(args.domains, crawler, agent, settings, lambda r: save(r, args.output))
     except PlaywrightError as exc:
         print(f"Could not start the browser. Run: playwright install chromium\n{exc.message}", file=sys.stderr)

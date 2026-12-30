@@ -11,14 +11,14 @@ Requires Python 3.11 or newer.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium
-cp .env.example .env        # then add your ANTHROPIC_API_KEY
+cp .env.example .env        # then add an Anthropic or Gemini API key
 ```
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | yes | LLM extraction |
+| `ANTHROPIC_API_KEY` or `GEMINI_API_KEY` | one of them | LLM extraction |
 | `TAVILY_API_KEY` | no | Lets the agent search for LinkedIn URLs the site does not list |
-| `LLM_MODEL` | no | Default `claude-opus-5-6`; `claude-sonnet-5-6` costs half as much per token |
+| `LLM_MODEL` | no | Default `claude-opus-5-6`, or `gemini-3.5-flash-lite` when only the Gemini key is set |
 | `LLM_EFFORT` | no | Default `medium` |
 | `MAX_PAGES` | no | Pages crawled per site before the LLM step, default 6 |
 
@@ -35,7 +35,8 @@ python -m pytest                            # no API key needed
 
 ```
 domain -> browser.py -> cleaner.py -> agent.py  -> output.json
-          crawler.py    links.py      search.py
+          crawler.py    links.py      llm.py
+                                      search.py
 ```
 
 1. **Browse.** Headless Chromium (Playwright) renders the homepage. Its links are ranked so that each useful
@@ -59,6 +60,7 @@ Every domain gets a record, and results are saved as each one finishes.
 | 404 or missing page | Skipped; the crawl continues |
 | Bot challenge or 403 | Reported, not bypassed |
 | `robots.txt` disallows a page | Not fetched |
+| LLM busy or rate limited | Retried with increasing delays |
 | LLM error, refusal or invalid output | Status is `partial`; crawled emails and pages are kept |
 | Site unreachable | Status is `failed`, with the reason in `error` |
 
@@ -66,7 +68,8 @@ Every domain gets a record, and results are saved as each one finishes.
 
 Each record holds `domain`, `status`, `profile`, `emails_found_by_crawler`, `pages_used`, `warnings`, `error`,
 `raw_html_chars` and `llm_text_chars` (the size before and after cleaning), and `usage` with token counts and
-estimated cost. Prices are set in `enricher/costs.py`.
+estimated cost. Prices are the paid rates set in `enricher/costs.py`; a model not listed there gets no cost.
+[`output.json`](output.json) is a sample from the three test domains.
 
 ## Limitations
 

@@ -23,6 +23,8 @@ hits: list[str] = []
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         hits.append(self.path)
+        if self.path == "/robots.txt" and hits.count("/robots.txt") == 1:
+            return  # drop the connection without answering
         if self.path == "/slow":
             time.sleep(3)
         status, body = PAGES.get(self.path, (404, "<body>missing</body>"))
@@ -78,4 +80,5 @@ def test_recovery(results):
     assert "recovered" in results["/flaky"]  # second attempt
     assert "missing" in str(results["/slow"]) or "404" in str(results["/slow"])  # timed out, then plain HTTP answered
     assert "/private/x" not in hits
+    assert hits.count("/robots.txt") == 2  # first download was dropped, then one shared retry
     assert hits.count("/missing") == 1  # permanent errors are not retried
