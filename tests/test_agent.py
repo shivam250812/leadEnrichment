@@ -125,3 +125,13 @@ def test_unexpected_exception_is_contained():
 
     record = asyncio.run(enrich_domain("acme.io", SiteCrawler(Broken(), Settings()), None, Settings()))
     assert record.status == "failed" and "boom" in record.error
+
+
+def test_agent_is_shown_links_the_crawler_skips_and_can_follow_them(monkeypatch):
+    monkeypatch.setitem(SITE, "https://acme.io", '<h1>Acme</h1><a href="/blog">b</a><a href="/login">l</a>')
+    monkeypatch.setitem(SITE, "https://acme.io/blog", '<p>Posts</p><a href="/customers">c</a><a href="/blog/series-a">A</a>')
+    _, requests = enrich(reply("tool_use", tool("https://acme.io/blog")), reply("end_turn", text(PROFILE)))
+    prompt = requests[0]["messages"][0]["content"]
+    assert "https://acme.io/blog" in prompt and "/login" not in prompt
+    result = requests[1]["messages"][2]["content"][0]["content"]
+    assert "https://acme.io/blog/series-a" in result and "https://acme.io/blog\n" not in result.split("New links")[1]

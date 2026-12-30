@@ -18,6 +18,12 @@ _SKIP = re.compile(
     r"/(blog|docs|changelog|login|signin|signup|sign-in|sign-up|events?|templates|careers|jobs)(/|$)"
     r"|\.(pdf|zip|png|jpe?g|svg|gif|webp|mp4|xml|dmg|exe)$"
 )
+# Never useful to the agent, even when it is exploring on its own.
+_DEAD_END = re.compile(
+    r"/(login|signin|signup|sign-in|sign-up|templates|cdn-cgi)(/|$)|\.(pdf|zip|png|jpe?g|svg|gif|webp|mp4|xml|dmg|exe)$"
+)
+# Pages outside CATEGORIES that often name founders and executives.
+_NEWS = re.compile(r"founder|ceo|series-[a-h]\b|funding|rais(es|ed|ing)|news|\bpress\b|author|careers|blog$")
 FALLBACK_PATHS: dict[str, str] = {
     "about": "/about", "team": "/team", "contact": "/contact", "pricing": "/pricing",
 }
@@ -63,6 +69,15 @@ def rank_links(urls: list[str], domain: str) -> list[str]:
         bucket.sort(key=lambda u: (urlsplit(u).path.count("/"), len(u)))  # shallow pages first
     depth = max(map(len, buckets.values()))
     return [bucket[i] for i in range(depth) for bucket in buckets.values() if i < len(bucket)]
+
+
+def explorable_links(urls: list[str], domain: str) -> list[str]:
+    """Every same-site link the agent may choose from: likely sources of names first, then the rest."""
+    ranked = rank_links(urls, domain)
+    others = [u for u in dict.fromkeys(urls)
+              if is_same_site(u, domain) and u not in ranked and not _DEAD_END.search(urlsplit(u).path.lower())]
+    news = [u for u in others if _NEWS.search(urlsplit(u).path.lower())]
+    return [*news, *ranked, *(u for u in others if u not in news)]
 
 
 def fallback_links(found: list[str], homepage: str) -> list[str]:

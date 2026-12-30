@@ -45,8 +45,9 @@ domain -> browser.py -> cleaner.py -> agent.py  -> output.json
 2. **Clean.** Scripts, styles, SVGs, navigation, footers and repeated blocks are removed and the rest becomes
    markdown. Emails are collected first, because they often sit in footers or behind Cloudflare's obfuscation.
    On the three test sites this cuts 2 to 6 MB of HTML per site to about 25,000 to 35,000 characters.
-3. **Extract.** The LLM's reply is constrained to a JSON schema generated from a Pydantic model. If something is
-   missing, it can call `fetch_page` (company domain only) or `search_web`, up to 6 calls in total.
+3. **Extract.** The LLM's reply is constrained to a JSON schema generated from a Pydantic model. If leaders or
+   contacts are missing, it chooses further pages with `fetch_page` (company domain only) and follows the links it
+   finds there, or calls `search_web`, up to 8 calls in total.
 4. **Check.** Any email, person or LinkedIn URL that does not appear in the collected text is removed and listed
    under `warnings`.
 
@@ -76,3 +77,6 @@ estimated cost. Prices are the paid rates set in `enricher/costs.py`; a model no
 - `confidence_score` is the LLM's own estimate against a rubric in the prompt, not a measured accuracy.
 - The source check confirms that a name appears on the site, not that the person's title is current.
 - LinkedIn is never scraped. Profile URLs come only from the company's site or search results.
+- The agent chooses its own path, so repeated runs can find slightly different people.
+- The sample output was made without a Tavily key. The sites do not link their leaders' LinkedIn profiles, so
+  `linkedin_url` is null there; set `TAVILY_API_KEY` to have the agent search for them.

@@ -13,7 +13,7 @@ class Settings:
     effort: str = "medium"
     tavily_api_key: str | None = None
     max_pages: int = 6              # pages crawled before the LLM is involved
-    max_tool_calls: int = 6         # extra fetches/searches the agent may request
+    max_tool_calls: int = 8         # extra fetches/searches the agent may request
     max_chars_per_page: int = 12_000
     page_timeout_ms: int = 25_000
     fetch_attempts: int = 2

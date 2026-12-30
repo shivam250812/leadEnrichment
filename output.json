@@ -3,8 +3,8 @@
     "domain": "postman.com",
     "status": "success",
     "profile": {
-      "company_overview": "Postman is an API platform for building, testing, and managing APIs across the entire API lifecycle. It streamlines developer collaboration, governance, and AI agent integration to help organizations create better software faster.",
-      "target_audience": "Developers, engineering teams, API governance professionals, and enterprises building, managing, and distributing APIs at scale.",
+      "company_overview": "Postman is an API platform designed to simplify every step of the API lifecycle and streamline collaboration. It provides tools for building, testing, securing, and governing APIs for both human developers and AI coding agents.",
+      "target_audience": "Software developers, engineering teams, and enterprises building, testing, and managing APIs.",
       "contact_emails": [
         "info@postman.com",
         "info-jp@postman.com",
@@ -27,7 +27,7 @@
           "linkedin_url": null
         }
       ],
-      "confidence_score": 0.95
+      "confidence_score": 0.9
     },
     "emails_found_by_crawler": [
       "info@postman.com",
@@ -42,27 +42,27 @@
       "https://www.postman.com/solutions/api-governance",
       "https://www.postman.com/company/contact-sales"
     ],
-    "raw_html_chars": 3075775,
+    "raw_html_chars": 3076244,
     "llm_text_chars": 28703,
     "usage": {
       "model": "gemini-3.5-flash-lite",
       "llm_calls": 1,
-      "input_tokens": 8057,
+      "input_tokens": 8585,
       "cache_write_tokens": 0,
       "cache_read_tokens": 0,
-      "output_tokens": 1442,
-      "estimated_cost_usd": 0.00602
+      "output_tokens": 1311,
+      "estimated_cost_usd": 0.00585
     },
     "warnings": [],
     "error": null,
-    "duration_seconds": 56.2
+    "duration_seconds": 50.2
   },
   {
     "domain": "supabase.com",
     "status": "success",
     "profile": {
-      "company_overview": "Supabase is an open-source Postgres development platform that provides developers with a suite of backend tools including relational databases, authentication, instant APIs, and storage. It allows engineering teams to build and scale production-grade applications quickly with integrated serverless functions and vector embeddings.",
-      "target_audience": "Software developers, startups, and enterprises looking to build applications rapidly using a managed Postgres backend and developer tools.",
+      "company_overview": "Supabase is an open-source Postgres development platform that provides developers with a full Postgres database, authentication, instant APIs, edge functions, storage, and vector embeddings. It enables teams to build production-grade applications quickly and scale them to millions of users.",
+      "target_audience": "Software developers, engineering teams, and startups building web and mobile applications.",
       "contact_emails": [
         "legal@supabase.com",
         "privacy@supabase.com",
@@ -75,9 +75,14 @@
           "name": "Tracy Lane",
           "title": "General Counsel",
           "linkedin_url": null
+        },
+        {
+          "name": "Paul Copplestone",
+          "title": null,
+          "linkedin_url": null
         }
       ],
-      "confidence_score": 0.8
+      "confidence_score": 0.85
     },
     "emails_found_by_crawler": [
       "legal@supabase.com",
@@ -92,34 +97,47 @@
       "https://supabase.com/company",
       "https://supabase.com/privacy",
       "https://supabase.com/pricing",
-      "https://supabase.com/support"
+      "https://supabase.com/support",
+      "https://supabase.com/careers",
+      "https://supabase.com/blog"
     ],
-    "raw_html_chars": 2236702,
-    "llm_text_chars": 35491,
+    "raw_html_chars": 4106392,
+    "llm_text_chars": 50001,
     "usage": {
       "model": "gemini-3.5-flash-lite",
-      "llm_calls": 1,
-      "input_tokens": 9487,
+      "llm_calls": 3,
+      "input_tokens": 15508,
       "cache_write_tokens": 0,
-      "cache_read_tokens": 0,
-      "output_tokens": 1235,
-      "estimated_cost_usd": 0.00593
+      "cache_read_tokens": 20392,
+      "output_tokens": 1759,
+      "estimated_cost_usd": 0.00966
     },
     "warnings": [],
     "error": null,
-    "duration_seconds": 42.0
+    "duration_seconds": 80.1
   },
   {
     "domain": "vapi.ai",
     "status": "success",
     "profile": {
-      "company_overview": "Vapi is a developer platform that enables builders to create, test, and deploy advanced conversational voice AI agents in minutes. The platform handles infrastructure, orchestration, and real-time monitoring for scaling voice applications.",
-      "target_audience": "Developers, engineering teams, and enterprises building conversational voice AI agents for customer support, lead qualification, appointment scheduling, and candidate screening.",
+      "company_overview": "Vapi is a voice AI platform that enables developers and businesses to build, test, and deploy advanced conversational voice agents. The platform provides orchestration, real-time monitoring, telephony integrations, and enterprise-grade configurability at scale.",
+      "target_audience": "Developers and enterprises creating conversational voice AI agents for customer support, lead qualification, and appointment scheduling.",
       "contact_emails": [
         "support@vapi.ai"
       ],
-      "leadership": [],
-      "confidence_score": 0.8
+      "leadership": [
+        {
+          "name": "Jeff Liu",
+          "title": "SVP of Engineering",
+          "linkedin_url": null
+        },
+        {
+          "name": "Nathalie Criou",
+          "title": "VP of Product",
+          "linkedin_url": null
+        }
+      ],
+      "confidence_score": 0.85
     },
     "emails_found_by_crawler": [
       "support@vapi.ai"
@@ -129,21 +147,25 @@
       "https://vapi.ai/privacy",
       "https://vapi.ai/pricing",
       "https://docs.vapi.ai/support",
-      "https://vapi.ai/customers"
+      "https://vapi.ai/customers",
+      "https://vapi.ai/careers",
+      "https://vapi.ai/blog",
+      "https://vapi.ai/blog/meet-jeff-liu-vapis-new-vp-of-engineering",
+      "https://vapi.ai/blog/meet-nathalie-criou"
     ],
-    "raw_html_chars": 5728152,
-    "llm_text_chars": 24979,
+    "raw_html_chars": 7903099,
+    "llm_text_chars": 55560,
     "usage": {
       "model": "gemini-3.5-flash-lite",
-      "llm_calls": 1,
-      "input_tokens": 6114,
+      "llm_calls": 6,
+      "input_tokens": 33658,
       "cache_write_tokens": 0,
-      "cache_read_tokens": 0,
-      "output_tokens": 1064,
-      "estimated_cost_usd": 0.00449
+      "cache_read_tokens": 36691,
+      "output_tokens": 1587,
+      "estimated_cost_usd": 0.01517
     },
     "warnings": [],
     "error": null,
-    "duration_seconds": 34.5
+    "duration_seconds": 123.2
   }
 ]

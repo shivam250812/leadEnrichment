@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from .browser import FetchError, PageFetcher
 from .cleaner import CleanPage, clean_html
 from .config import Settings
-from .links import canonical, fallback_links, is_same_site, rank_links
+from .links import canonical, explorable_links, fallback_links, is_same_site, rank_links
 
 log = logging.getLogger(__name__)
 
@@ -26,7 +26,12 @@ class SiteCrawl:
     @property
     def unvisited_links(self) -> list[str]:
         links = [link for page in self.pages for link in page.links]
-        return [url for url in rank_links(links, self.domain) if url not in self.visited]
+        return [url for url in explorable_links(links, self.domain) if url not in self.visited]
+
+    def links_only_on(self, page: CleanPage) -> list[str]:
+        """Links no other page has, which leaves out the menu and footer repeated across the site."""
+        seen = {link for other in self.pages if other is not page for link in other.links}
+        return [url for url in explorable_links(page.links, self.domain) if url not in self.visited | seen]
 
 
 class SiteCrawler:
